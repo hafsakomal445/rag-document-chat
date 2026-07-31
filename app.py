@@ -15,14 +15,14 @@ st.set_page_config(
 )
 
 st.title("📄 RAG Document Chat")
-st.write("### Days 2–5: PDF Loading → Chunking → Embeddings → FAISS")
+st.write("### Days 2-6: PDF Loading → Chunking → Embeddings → FAISS → Retrieval")
 
 uploaded_file = st.file_uploader(
-    "Upload a PDF",
+    "Upload a PDF Document",
     type=["pdf"]
 )
 
-if uploaded_file is not None:
+if uploaded_file:
 
     # ==================================================
     # DAY 2 - PDF LOADING
@@ -49,12 +49,12 @@ if uploaded_file is not None:
 
     st.text_area(
         "Extracted Text",
-        text[:1500],
+        text[:2000],
         height=250
     )
 
     # ==================================================
-    # DAY 3 - CHUNKING
+    # DAY 3 - TEXT CHUNKING
     # ==================================================
 
     st.header("✂️ Day 3: Text Chunking")
@@ -70,13 +70,13 @@ if uploaded_file is not None:
 
     st.write(f"**Total Chunks Created:** {len(chunks)}")
 
-    st.subheader("Chunk Preview")
+    st.subheader("First 3 Chunks")
 
     for i, chunk in enumerate(chunks[:3]):
 
         with st.expander(f"Chunk {i+1}"):
 
-            st.write(chunk[:700])
+            st.write(chunk)
 
             st.write(
                 f"Chunk Length: {len(chunk)} characters"
@@ -103,7 +103,7 @@ if uploaded_file is not None:
     )
 
     st.write(
-        "**Embedding Model:** sentence-transformers/all-MiniLM-L6-v2"
+        "**Model:** sentence-transformers/all-MiniLM-L6-v2"
     )
 
     st.subheader("First 10 Embedding Values")
@@ -126,7 +126,7 @@ if uploaded_file is not None:
     st.success("✅ FAISS Vector Store Created Successfully!")
 
     st.write(
-        f"**Chunks Stored in FAISS:** {len(chunks)}"
+        f"**Chunks Stored:** {len(chunks)}"
     )
 
     st.write(
@@ -138,23 +138,79 @@ if uploaded_file is not None:
     )
 
     # ==================================================
-    # SUMMARY
+    # DAY 6 - RETRIEVAL
+    # ==================================================
+
+    st.header("🔍 Day 6: Document Retrieval")
+
+    st.markdown("""
+    **Try Questions Like:**
+    - What are the uses of Machine Learning?
+    - What are the advantages of Machine Learning?
+    - What are the disadvantages of Machine Learning?
+    - Which programming languages are used in Machine Learning?
+    - Which companies use Machine Learning?
+    """)
+
+    question = st.text_input(
+        "Ask a question about the document"
+    )
+
+    if question:
+
+        docs = vector_store.similarity_search(
+            question,
+            k=3
+        )
+
+        st.success("✅ Retrieval Completed!")
+
+        st.write(f"**Question:** {question}")
+
+        st.write(
+            f"**Retrieved Chunks:** {len(docs)}"
+        )
+
+        for i, doc in enumerate(docs):
+
+            st.subheader(
+                f"Retrieved Chunk {i+1}"
+            )
+
+            st.write(doc.page_content)
+
+            st.write(
+                f"Chunk Length: {len(doc.page_content)}"
+            )
+
+            st.divider()
+
+    # ==================================================
+    # PROJECT SUMMARY
     # ==================================================
 
     st.header("🎯 Pipeline Summary")
 
+    st.success("✅ Day 2: PDF Loading Complete")
+    st.success("✅ Day 3: Text Chunking Complete")
+    st.success("✅ Day 4: Embeddings Complete")
+    st.success("✅ Day 5: FAISS Vector Database Complete")
+    st.success("✅ Day 6: Retrieval Complete")
+
     st.markdown(f"""
-    ✅ PDF Uploaded
+### Current Pipeline
 
-    ✅ Text Extracted
-
-    ✅ Chunks Created: **{len(chunks)}**
-
-    ✅ Embeddings Generated
-
-    ✅ Embedding Dimension: **{len(sample_embedding)}**
-
-    ✅ FAISS Database Created
-
-    ✅ Vectors Stored: **{len(chunks)}**
-    """)
+PDF Upload  
+⬇️  
+Text Extraction  
+⬇️  
+Chunking ({len(chunks)} chunks)  
+⬇️  
+Embeddings ({len(sample_embedding)} dimensions)  
+⬇️  
+FAISS Vector Store  
+⬇️  
+Similarity Search  
+⬇️  
+Retrieved Chunks
+""")
